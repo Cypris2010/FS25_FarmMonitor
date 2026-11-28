@@ -93,3 +93,26 @@ func minimalDXT1() []byte {
 	copy(b[84:88], "DXT1")
 	return b
 }
+
+func TestWineDrivesResolveThroughDosdevices(t *testing.T) {
+	root := t.TempDir()
+	pfx := filepath.Join(root, "compatdata", "2300320", "pfx")
+	steam := filepath.Join(root, "Steam")
+	os.MkdirAll(filepath.Join(pfx, "drive_c", "users"), 0755)
+	os.MkdirAll(filepath.Join(pfx, "dosdevices"), 0755)
+	os.MkdirAll(steam, 0755)
+	os.Symlink("../drive_c", filepath.Join(pfx, "dosdevices", "c:"))
+	os.Symlink(steam, filepath.Join(pfx, "dosdevices", "s:"))
+	os.Symlink("/", filepath.Join(pfx, "dosdevices", "z:"))
+	ref := filepath.Join(pfx, "drive_c", "users", "steamuser")
+
+	if got, want := wineToHostPath("S:/steamapps/common/x.dds", ref), filepath.Join(steam, "steamapps", "common", "x.dds"); got != want {
+		t.Errorf("S: = %q, want %q", got, want)
+	}
+	if got := wineToHostPath("Z:/home/u/x.dds", ref); got != "/home/u/x.dds" {
+		t.Errorf("Z: = %q", got)
+	}
+	if got, want := wineToHostPath("C:/users/x.dds", ref), filepath.Join(pfx, "drive_c", "users", "x.dds"); got != want {
+		t.Errorf("C: = %q, want %q", got, want)
+	}
+}
