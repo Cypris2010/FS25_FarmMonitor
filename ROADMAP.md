@@ -1,131 +1,131 @@
 # FarmMonitor Roadmap
 
-## v0.2.2 — Bugfix: Produktionen mit Silo-Extension
-- **Bug:** Warenbestände von Produktionen werden nicht angezeigt wenn eine Silo-Extension angeschlossen ist
-- **Ursache:** `pp.storage:getCapacity(fillTypeId)` gibt 0 zurück wenn der Speicher durch eine Silo-Extension ersetzt wird — der `if capacity > 0` Check filtert dann alle Einträge heraus
-- ✅ **Fix Lua:** `pp:getFillLevel/getCapacity` direkt auf ProductionPoint statt `pp.storage:`; Einträge mit `level > 0` auch bei `capacity == 0` exportieren
-- ✅ **Fix Lua:** Produktions-Inputs aus globalem Siloverbund korrekt lesen — durch `pp:getFillLevel()` direkt auf ProductionPoint bereits korrekt gelöst (In-Game bestätigt)
-- ✅ **Fix Dashboard:** Alert-Guard — Füllstand-Alerts nur wenn `capacity > 0` bekannt
+## v0.2.2 — Bugfix: Productions with silo extension
+- **Bug:** Production stock levels are not shown when a silo extension is connected
+- **Cause:** `pp.storage:getCapacity(fillTypeId)` returns 0 when the storage is replaced by a silo extension — the `if capacity > 0` check then filters out every entry
+- ✅ **Fix Lua:** `pp:getFillLevel/getCapacity` called directly on ProductionPoint instead of `pp.storage:`; entries with `level > 0` are exported even when `capacity == 0`
+- ✅ **Fix Lua:** Production inputs read correctly from the global silo network — already solved by calling `pp:getFillLevel()` directly on ProductionPoint (confirmed in game)
+- ✅ **Fix Dashboard:** Alert guard — fill-level alerts only when `capacity > 0` is known
 
 ## v0.2.3 — Bugfixes & QoL
-- ✅ **Bug Lua:** Leere Arrays serialisieren als `{}` statt `[]`
-- ✅ **Bug Lua:** Savegame-Wechsel ohne Server-Neustart — savegameDirectory-Vergleich in `update()` erkennt neues Savegame und setzt Cache zurück
-- ✅ **Bug Lua:** Silo-Extension Kapazität im Silos-View — nicht reproduzierbar, `storage.capacity` korrekt in allen getesteten Extensions
+- ✅ **Bug Lua:** Empty arrays serialised as `{}` instead of `[]`
+- ✅ **Bug Lua:** Savegame switch without server restart — savegameDirectory comparison in `update()` detects a new savegame and resets the cache
+- ✅ **Bug Lua:** Silo extension capacity in the Silos view — not reproducible, `storage.capacity` is correct in every tested extension
 
-## v0.2.4 — Smart Husbandry Alerts & konfigurierbare Warnstufen
-- ✅ **Lua:** `animalFood.json` exportiert `consumptionType` (SERIAL/PARALLEL) und `eatWeight` pro Futtergruppe
-- ✅ **Dashboard:** Alert-Schwellwerte für PARALLEL-Tiere (z.B. Schweine) werden mit `eatWeight` skaliert — eine Gruppe mit 5% Anteil löst erst bei `crit × 0.05` einen Alert aus
-- ✅ **Dashboard:** Balkenfarben (grün/gelb/rot) folgen demselben gewichteten Schema
-- ✅ **Dashboard:** Alle Alert-Schwellwerte (Eingänge, Ausgänge, Belegung) in den Settings konfigurierbar und persistent gespeichert
+## v0.2.4 — Smart husbandry alerts & configurable warning levels
+- ✅ **Lua:** `animalFood.json` exports `consumptionType` (SERIAL/PARALLEL) and `eatWeight` per food group
+- ✅ **Dashboard:** Alert thresholds for PARALLEL animals (e.g. pigs) are scaled by `eatWeight` — a group with a 5% share only triggers an alert at `crit × 0.05`
+- ✅ **Dashboard:** Bar colours (green/yellow/red) follow the same weighted scheme
+- ✅ **Dashboard:** All alert thresholds (inputs, outputs, occupancy) configurable in Settings and persisted
 
-## v0.3.0 — Warenübersicht & Feldübersicht
-- ✅ **Lua:** Alle Lagermengen aggregiert nach Fülltyp aus allen Quellen (Silos + Object Storages + Husbandry + Produktionen + Paletten + Ballen)
-- ✅ **Lua:** Produktions-Inputs von Warenmengen-Aggregation ausgeschlossen
-- ✅ **Lua:** UniqueId-Deduplizierung für Lagerorte mit gleichem Namen
-- ✅ **Lua:** Verkaufspreise via `g_currentMission.storageSystem:getUnloadingStations()`:
-  - Aktueller Preis pro Station: `station:getEffectiveFillTypePrice(fillType)`
-  - Bester aktueller Preis & beste Station
-  - Preistrend: FALLING / CLIMBING / GREAT_DEMAND (`station:getCurrentPricingTrend`)
-  - Nachfrage-Highlight: `station.greatDemandFillType`
-- ✅ **Lua:** Maximalpreis über alle 12 Jahresperioden inkl. Wirtschaftlichkeitsmultiplikator
-- ✅ **Lua:** Bester Verkaufsmonat pro Ware
-- ✅ **Dashboard:** View "Waren" — Tabelle mit Ware, Gesamtmenge, Aktueller/Maximaler Preis & Wert, Bester Monat, Preistrend-Indikator, farbliche Hervorhebung (Blau ≥100%, Dunkelgrün ≥95%, Gelb ≥90%)
-- ✅ **Dashboard:** Produktions-Nutzungsanzeige auf Waren-Karten
-- ✅ **Dashboard:** Klickbare Input-Links in Produktionen-View → Waren-View
-- ✅ **Lua:** Felder exportieren via `g_farmlandManager.farmlands` + DensityMapModifier (3×3 Grid, 60s Intervall)
-- ✅ **Lua:** Felddaten: Fläche, Fruchttyp & Wachstumsstufe, Erntebereit-Flag, Pflug-/Dünge-/Kalk-/Unkraut-/Mulch-/Steine-Zustand, Besitz
-- ✅ **Lua:** Bodenzustand-Maximalwerte in `fieldMeta.json` exportiert
-- ✅ **Dashboard:** View "Felder" — Grid mit Feldzustand (farbige Balken), Alerts für erntereife/ungepflegte Felder
-- ✅ **Dashboard:** Projizierte Ernte auf Feldkarten
-- ✅ **Dashboard:** Bedarfsrechner pro Feld — Saatgut, Kalk, Dünger, Herbizid
-- ✅ **Dashboard:** Saatgut-Selektor Dropdown auf Feldkarten (Vorauswahl aktuelle Frucht)
-- ✅ **Dashboard:** Quicknav + responsives Grid in Produktionen- und Tierhaltung-View
-- ✅ **Dashboard:** Card-Flash-Highlight bei Quicknav- und View-übergreifender Navigation
-- ✅ **Dashboard:** Safari CPU/GPU Performance-Fix (mix-blend-mode entfernt)
-- ✅ **Lua/modDesc:** Multiplayer aktiviert (`multiplayer supported="true"`)
-- ✅ **Lua:** `isServer`-Guard in `update()` — überspringt Ausführung auf Dedicated Servers
+## v0.3.0 — Goods overview & field overview
+- ✅ **Lua:** All stock quantities aggregated by fill type across every source (silos + object storages + husbandry + productions + pallets + bales)
+- ✅ **Lua:** Production inputs excluded from the goods aggregation
+- ✅ **Lua:** UniqueId deduplication for storage locations sharing the same name
+- ✅ **Lua:** Selling prices via `g_currentMission.storageSystem:getUnloadingStations()`:
+  - Current price per station: `station:getEffectiveFillTypePrice(fillType)`
+  - Best current price & best station
+  - Price trend: FALLING / CLIMBING / GREAT_DEMAND (`station:getCurrentPricingTrend`)
+  - Demand highlight: `station.greatDemandFillType`
+- ✅ **Lua:** Maximum price across all 12 periods of the year, including the economic difficulty multiplier
+- ✅ **Lua:** Best selling month per good
+- ✅ **Dashboard:** "Goods" view — table with good, total quantity, current/maximum price & value, best month, price trend indicator, colour highlighting (blue ≥100%, dark green ≥95%, yellow ≥90%)
+- ✅ **Dashboard:** Production usage indicator on goods cards
+- ✅ **Dashboard:** Clickable input links in the Productions view → Goods view
+- ✅ **Lua:** Field export via `g_farmlandManager.farmlands` + DensityMapModifier (3×3 grid, 60 s interval)
+- ✅ **Lua:** Field data: area, fruit type & growth stage, harvest-ready flag, plough/fertiliser/lime/weed/mulch/stone state, ownership
+- ✅ **Lua:** Soil state maximum values exported to `fieldMeta.json`
+- ✅ **Dashboard:** "Fields" view — grid with field state (coloured bars), alerts for harvest-ready or neglected fields
+- ✅ **Dashboard:** Projected harvest on field cards
+- ✅ **Dashboard:** Per-field requirements calculator — seed, lime, fertiliser, herbicide
+- ✅ **Dashboard:** Seed selector dropdown on field cards (pre-selects the current crop)
+- ✅ **Dashboard:** Quicknav + responsive grid in the Productions and Husbandry views
+- ✅ **Dashboard:** Card flash highlight on quicknav and cross-view navigation
+- ✅ **Dashboard:** Safari CPU/GPU performance fix (mix-blend-mode removed)
+- ✅ **Lua/modDesc:** Multiplayer enabled (`multiplayer supported="true"`)
+- ✅ **Lua:** `isServer` guard in `update()` — skips execution on dedicated servers
 
-## v0.4.0 — Object Storages, AutoDrive & Courseplay Integration
+## v0.4.0 — Object storages, AutoDrive & Courseplay integration
 
-### Fahrzeuge-View
-- ✅ **Lua:** `vehicles.json` exportiert alle Fahrzeuge der Farm alle 2s: Name, Typ, Geschwindigkeit, Füllstände (Kraftstoff/Harnstoff/Strom/Methan), Schaden, Betriebsstunden, Fahrer, Motor-Status, Position & Rotation
-- ✅ **Lua:** `vehicleMeta.json` exportiert statische Metadaten alle 10s: Marke, Shop-Kategorie, Kaufpreis, Eigentumsart (Kauf/Leasing), Alter, Motorleistung (kW), Arbeitsbreite, Fahrzeugfarben (Hex, diagonal geteilter Kreis)
-- ✅ **Lua:** `vehicleCategories.json` exportiert Shop-Kategorien einmalig via `g_storeManager` + `ShopMenu`
-- ✅ **Dashboard:** View „Fahrzeuge" — Flottenkarten mit Name, Marke, Typ-Icon, Geschwindigkeit, Kraftstoff, Schaden, Fahrer
-- ✅ **Dashboard:** Fahrzeug-Detailpanel — Tanks, Anbaugeräte, Betriebsstunden, Kaufpreis, Arbeitsbreite, Fahrzeugfarbe
-- ✅ **Dashboard:** Fahrzeug-Positionsanzeige „Nearby" — zeigt nächstgelegenes Feld oder Hotspot
-- ✅ **Dashboard:** Gespann-Ansicht — Stammfahrzeug + angehängte Geräte als gestapelte Sektionen
-- ✅ **Dashboard:** Kategorie-Filter-Buttons (dynamisch, nur vorhandene Kategorien)
-- ✅ **Dashboard:** Freitext-Suche, Status-Filter, Zustand-Filter
-- ✅ **Dashboard:** Sortiermodus „Zuletzt bewegt" (client-seitig getrackt)
-- ✅ **Dashboard:** AD/CP Fertig-Puls — km/h-Block pulsiert nach AD/CP-Stop (konfigurierbar)
-- ✅ **Dashboard:** Anzeigeoptionen-Modal überarbeitet (breiter, 2-Spalten-Layout)
+### Vehicles view
+- ✅ **Lua:** `vehicles.json` exports every farm vehicle every 2 s: name, type, speed, fill levels (fuel/DEF/electric charge/methane), damage, operating hours, driver, engine state, position & rotation
+- ✅ **Lua:** `vehicleMeta.json` exports static metadata every 10 s: brand, shop category, purchase price, ownership type (bought/leased), age, engine power (kW), working width, vehicle colours (hex, diagonally split circle)
+- ✅ **Lua:** `vehicleCategories.json` exports shop categories once via `g_storeManager` + `ShopMenu`
+- ✅ **Dashboard:** "Vehicles" view — fleet cards with name, brand, type icon, speed, fuel, damage, driver
+- ✅ **Dashboard:** Vehicle detail panel — tanks, implements, operating hours, purchase price, working width, vehicle colour
+- ✅ **Dashboard:** "Nearby" vehicle location — shows the closest field or hotspot
+- ✅ **Dashboard:** Combination view — root vehicle + attached implements as stacked sections
+- ✅ **Dashboard:** Category filter buttons (dynamic, only categories present)
+- ✅ **Dashboard:** Free-text search, status filter, condition filter
+- ✅ **Dashboard:** "Recently moved" sort mode (tracked client-side)
+- ✅ **Dashboard:** AD/CP done pulse — the km/h block pulses after an AD/CP stop (configurable)
+- ✅ **Dashboard:** Display options modal reworked (wider, 2-column layout)
 
-### Object Storages (Paletten & Ballenlager)
-- ✅ **Lua:** Alle Lagerquellen exportieren via `g_currentMission.placeableSystem.placeables`:
-  - ✅ Giants Object Storage (`spec_objectStorage`) — Paletten, Ballen inkl. Fermentierungsstatus
-  - ✅ Object Storage Mods (`spec_objectStorageMod`) — z.B. Ballenlager-Mods
-  - ✅ Fahrsilo / Bunker Silo (`spec_bunkerSilo`) — inkl. Fermentierungsstatus & Kompaktierungsgrad
-  - ✅ Mistlager (`spec_manureHeap`)
-  - **Bienenstock-Paletten (`spec_beehivePalletSpawner`) — pendingLiters nur in goods.json, kein eigener Silos-View-Eintrag**
-- ✅ **Lua:** Loose Ballen aus `g_currentMission.itemSystem.itemsToSave` (Bale-Objekte)
-- ✅ **Lua:** Loose Paletten & Shipping Container aus `g_currentMission.vehicleSystem.vehicles`
-- ✅ **Lua:** uniqueId-Deduplizierung zwischen Object Storage und Ballen-Liste
-- ✅ **Dashboard:** Silos-View zeigt alle Lagertypen (Fahrsilos, Paletten-/Ballenlager, Mistlager) mit Filter-Buttons + Fermentierungsanzeige — kein separater „Lager"-View nötig
+### Object storages (pallet & bale storage)
+- ✅ **Lua:** All storage sources exported via `g_currentMission.placeableSystem.placeables`:
+  - ✅ Giants object storage (`spec_objectStorage`) — pallets, bales including fermentation status
+  - ✅ Object storage mods (`spec_objectStorageMod`) — e.g. bale storage mods
+  - ✅ Bunker silo (`spec_bunkerSilo`) — including fermentation status & compaction level
+  - ✅ Manure heap (`spec_manureHeap`)
+  - **Beehive pallets (`spec_beehivePalletSpawner`) — pendingLiters only in goods.json, no dedicated entry in the Silos view**
+- ✅ **Lua:** Loose bales from `g_currentMission.itemSystem.itemsToSave` (Bale objects)
+- ✅ **Lua:** Loose pallets & shipping containers from `g_currentMission.vehicleSystem.vehicles`
+- ✅ **Lua:** uniqueId deduplication between object storage and the bale list
+- ✅ **Dashboard:** Silos view shows every storage type (bunker silos, pallet/bale storage, manure heaps) with filter buttons + fermentation display — no separate "Storage" view needed
 
-### AutoDrive Integration
-- ✅ **Lua:** `autoDriveMarkers.json` exportiert alle Marker (Name, Gruppe, markerIndex) via Iterator-Trick über `sm:setFirstMarker(id)` — da `ADGraphManager` aus FarmMonitor-Sandbox nicht zugänglich
-- ✅ **Lua:** Inkrementeller Export alle 60s: Schnelltest mit `lastMaxId+1`, nur re-exportieren bei neuen Markern
-- ✅ **Lua:** `vehicles.json` enthält AutoDrive-Status pro Fahrzeug: `adActive`, `adMode`, `adDriverName`, `adDestination`, `adDestination2`, `adRemainingTime`, erweiterte Zustände (`adBlocked`, `adError`, `adOnRouteToRefuel`, `adOnRouteToPark`, `adIsLoading`, `adIsUnloading`, `adModeState`)
-- ✅ **Lua:** IPC-Commands `autodrive.configure` (Mode, Marker1, Marker2, FillType) und `autodrive.startStop`
-- ✅ **Dashboard:** AutoDrive-Tab im Fahrzeug-Detailpanel mit Mode-Dropdown, Marker-Dropdowns, FillType-Dropdown, Start/Stop-Buttons
-- ✅ **Dashboard:** Flottenkarte zeigt AutoDrive-Status mit detaillierten Badges (Fehler, Blockiert, Rückwärts, Tankt, Parkt, Lädt, Entlädt, CombineUnloader-States)
+### AutoDrive integration
+- ✅ **Lua:** `autoDriveMarkers.json` exports every marker (name, group, markerIndex) via an iterator trick over `sm:setFirstMarker(id)` — because `ADGraphManager` is not accessible from the FarmMonitor sandbox
+- ✅ **Lua:** Incremental export every 60 s: quick test with `lastMaxId+1`, re-export only when new markers exist
+- ✅ **Lua:** `vehicles.json` contains AutoDrive status per vehicle: `adActive`, `adMode`, `adDriverName`, `adDestination`, `adDestination2`, `adRemainingTime`, extended states (`adBlocked`, `adError`, `adOnRouteToRefuel`, `adOnRouteToPark`, `adIsLoading`, `adIsUnloading`, `adModeState`)
+- ✅ **Lua:** IPC commands `autodrive.configure` (mode, marker1, marker2, fillType) and `autodrive.startStop`
+- ✅ **Dashboard:** AutoDrive tab in the vehicle detail panel with mode dropdown, marker dropdowns, fill type dropdown, start/stop buttons
+- ✅ **Dashboard:** Fleet card shows AutoDrive status with detailed badges (error, blocked, reversing, refuelling, parking, loading, unloading, CombineUnloader states)
 
-### Courseplay Integration
-- ✅ **Lua:** `vehicles.json` enthält Courseplay-Status pro Fahrzeug: `cpActive`, `cpStatus`, `cpJobType`, `cpWaypointCurrent`, `cpWaypointTotal`, `cpRemainingTime`
-- ✅ **Dashboard:** Flottenkarte zeigt Courseplay-Status mit detaillierten Badges (Feststeckend, Kein Pfad, Tank leer, Reparatur, Fehler, Voll, Tankt, Blockiert, Wetter, Job-Typen)
-- ✅ **Dashboard:** Courseplay-Banner im Fahrzeug-Detailpanel mit Job-Typ, Wegpunkt-Fortschritt, verbleibender Zeit
+### Courseplay integration
+- ✅ **Lua:** `vehicles.json` contains Courseplay status per vehicle: `cpActive`, `cpStatus`, `cpJobType`, `cpWaypointCurrent`, `cpWaypointTotal`, `cpRemainingTime`
+- ✅ **Dashboard:** Fleet card shows Courseplay status with detailed badges (stuck, no path, tank empty, repair, error, full, refuelling, blocked, weather, job types)
+- ✅ **Dashboard:** Courseplay banner in the vehicle detail panel with job type, waypoint progress, remaining time
 
-### Karten-View
-- ✅ **Lua:** `mapMeta.json` exportiert einmalig: `terrainSize`, `mapName`, `overviewDdsPath`, `savegameDir`
-- ✅ **Lua:** `hotspots.json` exportiert alle Karten-Hotspots einmalig: Name, Typ (SELLING_STATION, PRODUCTION_POINT, FUEL, SHOP, BEE, MISC, Tierhaltungstyp), Weltkoordinaten
-- ✅ **Lua:** `fields.json` enthält Feldpolygon (`densityMapPolygon.pointsX/Z`) pro Feld für Kartenüberlagerung
-- ✅ **Lua:** `vehicles.json` enthält Fahrzeugposition (`x`, `z`) und Fahrtrichtung (`rot`) für Live-Tracking auf der Karte
-- ✅ **Lua:** Spielerpositionen in `vehicles.json` enthalten (`playerSystem.players`)
-- ✅ **Server:** `/api/map/overview` — liest `overview.dds` aus Karten-Verzeichnis oder ZIP, dekodiert DDS → PNG, cached im Arbeitsspeicher
-- ✅ **Server:** `/api/map/heightmap` — Höhenkarten-Endpunkt
-- ✅ **Dashboard:** View „Karte" — Kartenübersicht als Hintergrundbild (`overview.dds` → PNG)
-- ✅ **Dashboard:** SVG-Overlay mit drei Layern: Feldpolygone, Hotspot-Pins, Fahrzeug-Pins
-- ✅ **Dashboard:** Feldpolygone aus `densityMapPolygon` korrekt in Kartenkoordinaten projiziert
-- ✅ **Dashboard:** Hotspot-Pins farbcodiert nach Typ mit Tooltip
-- ✅ **Dashboard:** Fahrzeug-Pins live aktualisiert via SSE — farbkodiert nach Typ (Traktor/Mähdrescher/LKW/Anhänger/Spieler), mit Richtungspfeil
-- ✅ **Dashboard:** Fahrzeug-Pins mit weicher CSS-Bewegungsinterpolation (`transform 2s linear`)
-- ✅ **Dashboard:** Zoom (Mausrad + Buttons), Pan (Drag), Pinch-to-zoom (Touch)
-- ✅ **Dashboard:** IPC-Command `player.teleportToPlaceable` — Spieler zu Hotspot teleportieren
-- ✅ **Dashboard:** IPC-Command `vehicle.teleport` — Spieler zu Fahrzeug teleportieren
+### Map view
+- ✅ **Lua:** `mapMeta.json` exported once: `terrainSize`, `mapName`, `overviewDdsPath`, `savegameDir`
+- ✅ **Lua:** `hotspots.json` exports every map hotspot once: name, type (SELLING_STATION, PRODUCTION_POINT, FUEL, SHOP, BEE, MISC, husbandry type), world coordinates
+- ✅ **Lua:** `fields.json` contains the field polygon (`densityMapPolygon.pointsX/Z`) per field for the map overlay
+- ✅ **Lua:** `vehicles.json` contains vehicle position (`x`, `z`) and heading (`rot`) for live tracking on the map
+- ✅ **Lua:** Player positions included in `vehicles.json` (`playerSystem.players`)
+- ✅ **Server:** `/api/map/overview` — reads `overview.dds` from the map directory or ZIP, decodes DDS → PNG, caches it in memory
+- ✅ **Server:** `/api/map/heightmap` — heightmap endpoint
+- ✅ **Dashboard:** "Map" view — map overview as background image (`overview.dds` → PNG)
+- ✅ **Dashboard:** SVG overlay with three layers: field polygons, hotspot pins, vehicle pins
+- ✅ **Dashboard:** Field polygons from `densityMapPolygon` correctly projected into map coordinates
+- ✅ **Dashboard:** Hotspot pins colour-coded by type, with tooltip
+- ✅ **Dashboard:** Vehicle pins updated live via SSE — colour-coded by type (tractor/combine/truck/trailer/player), with heading arrow
+- ✅ **Dashboard:** Vehicle pins with smooth CSS motion interpolation (`transform 2s linear`)
+- ✅ **Dashboard:** Zoom (mouse wheel + buttons), pan (drag), pinch-to-zoom (touch)
+- ✅ **Dashboard:** IPC command `player.teleportToPlaceable` — teleport the player to a hotspot
+- ✅ **Dashboard:** IPC command `vehicle.teleport` — teleport the player to a vehicle
 
-## v0.6.0 — Feldübersicht Erweiterungen
-- **Lua:** Optional mit PrecisionFarming DLC (`g_modIsLoaded["FS25_precisionFarming"]`):
-  - Bodenfeuchtigkeit
-  - N/P/K Werte (Stickstoff, Phosphor, Kalium)
+## v0.6.0 — Field overview extensions
+- **Lua:** Optional with the Precision Farming DLC (`g_modIsLoaded["FS25_precisionFarming"]`):
+  - Soil moisture
+  - N/P/K values (nitrogen, phosphorus, potassium)
 
-## v0.7.0 — Mobile Web & Netzwerk
-- **Server:** mDNS/Bonjour — meldet sich als `farmmonitor.local` im LAN
-- **Server:** API-Versionierung (`/api/v1/...`)
-- **Dashboard:** Responsive Layout für Smartphone/Tablet
-- **Dashboard:** PWA-Manifest + Offline-Fähigkeit (als App auf Homescreen speicherbar)
+## v0.7.0 — Mobile web & network
+- **Server:** mDNS/Bonjour — announces itself as `farmmonitor.local` on the LAN
+- **Server:** API versioning (`/api/v1/...`)
+- **Dashboard:** Responsive layout for smartphone/tablet
+- **Dashboard:** PWA manifest + offline support (installable as an app on the home screen)
 
-## v0.8.0 — Historische Daten & Alert-Benachrichtigungen
-- Zeitreihen für Silo-Füllstände, Preise, Produktionsleistung
-- Charts im Dashboard
-- Datenpersistenz auf dem Server (SQLite oder CSV)
-- **Dashboard:** Notification-Banner oben im Dashboard bei neuen Alerts
-  - Fingerprint-basiertes Delta-Tracking: jeder Alert erhält stabilen Key aus Typ + Name + Ressource + Level (z.B. `"husbandry:Hühner:water:crit"`)
-  - `seenFingerprints` in localStorage (`farmmonitor_seen_alerts`) — kein Server-State nötig
-  - Nach jedem SSE-Update: neue Fingerprints (nicht in seen) → Banner anzeigen; aufgelöste Fingerprints → aus seen entfernen (ermöglicht Re-Trigger)
-  - Banner zeigt Anzahl neuer Alerts + schwersten Level; Klick navigiert zum Alerts-View; Dismiss fügt Fingerprints zu seen hinzu
-  - Nur `dashboard.html` betroffen (~50–80 Zeilen JS + ~20 Zeilen CSS)
+## v0.8.0 — Historical data & alert notifications
+- Time series for silo fill levels, prices, production output
+- Charts in the dashboard
+- Data persistence on the server (SQLite or CSV)
+- **Dashboard:** Notification banner at the top of the dashboard on new alerts
+  - Fingerprint-based delta tracking: each alert gets a stable key built from type + name + resource + level (e.g. `"husbandry:Chickens:water:crit"`)
+  - `seenFingerprints` in localStorage (`farmmonitor_seen_alerts`) — no server state needed
+  - After each SSE update: new fingerprints (not in seen) → show the banner; resolved fingerprints → remove from seen (allows re-triggering)
+  - Banner shows the number of new alerts + the most severe level; click navigates to the Alerts view; dismiss adds the fingerprints to seen
+  - Only `dashboard.html` is affected (~50–80 lines of JS + ~20 lines of CSS)
 
 ## v0.9.0 — Polish & QoL
-- Mehrsprachigkeit (DE/EN)
-- **QoL Dashboard:** Alert-Schwellwerte (z.B. Futter unter X%) konfigurierbar in Settings statt hardcoded
+- Localisation (DE/EN)
+- **QoL Dashboard:** Alert thresholds (e.g. food below X%) configurable in Settings instead of hardcoded
