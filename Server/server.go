@@ -970,7 +970,11 @@ func (c *mapCache) rebuild(metaPath string) {
 	if same {
 		return
 	}
-	ddsData, err := readOverviewDDS(meta.OverviewDdsPath)
+	ddsPath := meta.OverviewDdsPath
+	if hostPath := wineToHostPath(ddsPath, filepath.Dir(metaPath)); hostPath != "" {
+		ddsPath = hostPath
+	}
+	ddsData, err := readOverviewDDS(ddsPath)
 	if err != nil {
 		log.Printf("[map] cannot read overview.dds: %v", err)
 		return
