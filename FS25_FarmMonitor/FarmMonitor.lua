@@ -4820,8 +4820,15 @@ function FarmMonitor:encodeJSON(value, indent)
     elseif t == "boolean" then
         return value and "true" or "false"
     elseif t == "number" then
-        if value ~= value then return "null" end
-        return string.format("%g", value)
+        -- NaN and infinities have no JSON form.
+        if value ~= value or value == math.huge or value == -math.huge then return "null" end
+        -- Integers are written in full. %.0f rather than %d: on Windows a C
+        -- long is 32 bits, so %d would overflow above 2^31.
+        if value == math.floor(value) and math.abs(value) < 2 ^ 53 then
+            return string.format("%.0f", value)
+        end
+        -- 14 significant digits keep cents and prices without float noise.
+        return string.format("%.14g", value)
     elseif t == "string" then
         local escaped = value
             :gsub('\\', '\\\\')
