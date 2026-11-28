@@ -289,6 +289,7 @@ function FarmMonitor:loadMap(name)
     FarmMonitor.paths.autoDriveMarkers  = outputDir .. "autoDriveMarkers.json"
     FarmMonitor.paths.modInfo           = outputDir .. "modInfo.json"
     FarmMonitor.paths.weather           = outputDir .. "weather.json"
+    FarmMonitor.paths.farm              = outputDir .. "farm.json"
     FarmMonitor.paths.commandsXml = outputDir .. "commands.xml"
     FarmMonitor.paths.commandsAck = outputDir .. "commands.ack"
     FarmMonitor.paths.config      = outputDir .. "config.xml"
@@ -638,6 +639,17 @@ function FarmMonitor:collectAndSave()
             "timestamp",   ts, "farmId", farmId, "savegame", savegameName, "savegameId", savegameId,
             "husbandries", FarmMonitor:collectHusbandries()
         ))
+        -- Own pcall: a failure here must not stop the goods export below.
+        local farmOk, farmErr = pcall(function()
+            FarmMonitor:writeJSON(FarmMonitor.paths.farm, FarmMonitor.obj(
+                "timestamp", ts, "farmId", farmId, "savegame", savegameName, "savegameId", savegameId,
+                "farm",      FarmMonitor:collectFarm(farmId),
+                "gameTime",  FarmMonitor:collectGameTime()
+            ))
+        end)
+        if not farmOk then
+            print("[FarmMonitor] ERROR during farm export: " .. tostring(farmErr))
+        end
         FarmMonitor:writeJSON(FarmMonitor.paths.goods, FarmMonitor.obj(
             "timestamp", ts, "farmId", farmId, "savegame", savegameName, "savegameId", savegameId,
             "hasPSC",    g_modIsLoaded["FS25_ProductionStorageControl"] and true or false,
@@ -648,6 +660,41 @@ function FarmMonitor:collectAndSave()
     if not ok then
         print("[FarmMonitor] ERROR during collect: " .. tostring(err))
     end
+end
+
+-- ---------------------------------------------------------------------------
+-- Farm finances and in-game calendar (written with the main export, every 10 s)
+-- ---------------------------------------------------------------------------
+
+function FarmMonitor:collectFarm(farmId)
+    local farm = g_farmManager ~= nil and g_farmManager:getFarmById(farmId) or nil
+    if farm == nil then
+        return nil
+    end
+    return FarmMonitor.obj(
+        "name",    farm.name,
+        "money",   farm.money,
+        "loan",    farm.loan,
+        "loanMax", farm.loanMax
+    )
+end
+
+-- Raw calendar values. "period" is the game's month index: in the northern
+-- hemisphere period 1 is March, so month = (period + 1) % 12 + 1.
+function FarmMonitor:collectGameTime()
+    local env = g_currentMission.environment
+    local missionInfo = g_currentMission.missionInfo
+    return FarmMonitor.obj(
+        "year",          env.currentYear,
+        "period",        env.currentPeriod,
+        "dayInPeriod",   env.currentDayInPeriod,
+        "daysPerPeriod", env.daysPerPeriod,
+        "monotonicDay",  env.currentMonotonicDay,
+        "season",        env.currentSeason,
+        "hour",          env.currentHour,
+        "minute",        env.currentMinute,
+        "timeScale",     missionInfo ~= nil and missionInfo.timeScale or nil
+    )
 end
 
 -- ---------------------------------------------------------------------------
