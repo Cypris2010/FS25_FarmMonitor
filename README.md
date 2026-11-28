@@ -498,6 +498,7 @@ Food group recipes per animal type: consumption type (serial / parallel), fill t
 1. Download `FS25_FarmMonitor.zip` from the [Releases page](https://github.com/Cypris2010/FS25_FarmMonitor/releases) and copy it into your FS25 mods directory — **do not unzip it**:
    - **macOS:** `~/Library/Application Support/FarmingSimulator2025/mods/`
    - **Windows:** `Documents/My Games/FarmingSimulator2025/mods/`
+   - **Linux (Steam with Proton):** inside the game's Proton prefix, see [Run on Linux](#run-on-linux)
 2. Enable the mod in the in-game mod manager.
 3. Load a savegame — the JSON files appear in the modSettings folder within the first few seconds.
 4. Download and start the dashboard server (see below).
@@ -536,6 +537,30 @@ Double-click `farmmonitor-windows.exe` or run it from a terminal.
 
 > **Windows security warning:** Windows SmartScreen may block the binary on first launch with a message like *"Windows protected your PC."* Click **More info** and then **Run anyway** to proceed.
 
+### Run on Linux
+
+FS25 has no native Linux version, so on Linux it runs through Steam's Proton. The game then keeps its files inside a Proton prefix, and the server's auto-detection, which looks in `~/.local/share/FarmingSimulator2025`, does not find them. Point the server at the right folders with `-data` and `-mods`.
+
+The game folder is inside the prefix of FS25's Steam app id, `2300320`:
+
+| Steam install | Game folder |
+|---|---|
+| Native package | `~/.local/share/Steam/steamapps/compatdata/2300320/pfx/drive_c/users/steamuser/Documents/My Games/FarmingSimulator2025` |
+| Flatpak | `~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/compatdata/2300320/pfx/drive_c/users/steamuser/Documents/My Games/FarmingSimulator2025` |
+
+If your Steam library is on another drive, replace the part before `steamapps` with that library's path.
+
+1. Copy `FS25_FarmMonitor.zip` into the `mods` subfolder of the game folder, enable it in game and load a savegame.
+2. There is no prebuilt Linux binary, so build the server from source with Go 1.22 or later (see [Build from source](#build-from-source-optional)).
+3. Start it with both paths. With the native Steam package:
+
+```bash
+FS25="$HOME/.local/share/Steam/steamapps/compatdata/2300320/pfx/drive_c/users/steamuser/Documents/My Games/FarmingSimulator2025"
+./farmmonitor -data "$FS25/modSettings/FS25_FarmMonitor" -mods "$FS25/mods"
+```
+
+> **Known limitation:** under Proton the mod exports the map overview path as a Windows path (`C:/users/steamuser/...`), so the server cannot load the map background yet and the Map view shows no image. Everything else works.
+
 ### Options
 
 | Flag | Default | Description |
@@ -543,6 +568,7 @@ Double-click `farmmonitor-windows.exe` or run it from a terminal.
 | `-port` | `8080` | HTTP listen port |
 | `-host` | `127.0.0.1` | Listen address — use `0.0.0.0` for LAN / tablet access |
 | `-data` | auto-detected | Path to the directory containing the JSON data files |
+| `-mods` | derived from `-data` | Path to the FS25 mods directory |
 
 ```bash
 ./farmmonitor -host 0.0.0.0 -port 9000
