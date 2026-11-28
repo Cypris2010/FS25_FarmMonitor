@@ -3122,6 +3122,7 @@
 </nav>
 
 <script src="/lib/i18next.min.js"></script>
+<script src="/lib/format.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════
 // polylabel v1.1.0 — Pole of Inaccessibility (Mapbox, ISC License)
@@ -3274,7 +3275,7 @@ function fmtTemp(celsius) {
 function fmtArea(ha) {
   if (ha == null) return '—';
   const v = _units.area === 'acres' ? ha * 2.47105 : ha;
-  return (Math.round(v * 100) / 100).toLocaleString() + ' ' + _units.area;
+  return (Math.round(v * 100) / 100).toLocaleString(FarmFormat.numberLocale(getCurrentLang())) + ' ' + _units.area;
 }
 
 function fmtAreaNum(ha) {
@@ -3285,7 +3286,7 @@ function fmtAreaNum(ha) {
 function fmtLph(lphValue) {
   if (lphValue == null) return '—';
   const v = _units.area === 'acres' ? lphValue / 2.47105 : lphValue;
-  return (Math.round(v * 10) / 10).toLocaleString() + ' L/' + _units.area;
+  return (Math.round(v * 10) / 10).toLocaleString(FarmFormat.numberLocale(getCurrentLang())) + ' L/' + _units.area;
 }
 
 // State
@@ -3330,8 +3331,7 @@ function pct(val, cap) {
 }
 
 function fmt(n) {
-  if (n == null) return '—';
-  return n.toLocaleString('de-DE');
+  return FarmFormat.formatNumber(n, getCurrentLang());
 }
 
 function barClass(p, isOutput, w = 1) {
@@ -4289,7 +4289,7 @@ function updateSeedResult(select, fieldId, fieldAreaHa) {
   if (!ft || !ft.seedUsagePerSqm) { el.innerHTML = ''; return; }
   const lph   = ft.seedUsagePerSqm * 10000;
   const total = Math.round(lph * fieldAreaHa);
-  const _sl = getCurrentLang() === 'de' ? 'de-DE' : 'en-US';
+  const _sl = FarmFormat.numberLocale(getCurrentLang());
   el.innerHTML = `<div class="need-row">
     <span class="need-label">${t('fields.needSeed')}</span>
     <span class="need-lph">${fmtLph(lph)}</span>
@@ -4411,7 +4411,7 @@ function _fieldCardHtml(f, idx, fruitTypeLookup) {
       const multiplier  = 1 + (f.yieldBonusPct ?? 0) / 100;
       const projLiters  = literPerSqm > 0 ? Math.round(literPerSqm * fieldAreaM2 * multiplier) : null;
 
-      const _locale = getCurrentLang() === 'de' ? 'de-DE' : 'en-US';
+      const _locale = FarmFormat.numberLocale(getCurrentLang());
       const yieldLine = f.yieldBonusPct != null || projLiters != null
         ? `<div class="field-yield">${projLiters != null ? `~${projLiters.toLocaleString(_locale)} L` : ''}${f.yieldBonusPct != null ? `<span style="margin-left:6px;opacity:.7">${f.yieldBonusPct >= 0 ? '+' : ''}${f.yieldBonusPct.toFixed(1)}% ${t('fields.yieldBonus')}</span>` : ''}</div>`
         : '';
@@ -4465,7 +4465,7 @@ function _fieldCardHtml(f, idx, fruitTypeLookup) {
     ].join('');
 
     // Need section: seed selector + missing soil treatments
-    const _needLocale = getCurrentLang() === 'de' ? 'de-DE' : 'en-US';
+    const _needLocale = FarmFormat.numberLocale(getCurrentLang());
     function needRow(label, lph, total) {
       return `<div class="need-row">
         <span class="need-label">${label}</span>
@@ -4814,20 +4814,18 @@ function getPeriodName(period) {
 
 function fmtLiters(n) {
   if (n == null) return '—';
-  const locale = getCurrentLang() === 'de' ? 'de-DE' : 'en-US';
+  const locale = FarmFormat.numberLocale(getCurrentLang());
   if (n >= 1e6) return (n / 1e6).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + ' ' + t('units.millionL');
   if (n >= 1e3) return (n / 1e3).toLocaleString(locale, { minimumFractionDigits: 0, maximumFractionDigits: 1 }) + ' ' + t('units.thousandL');
   return n.toLocaleString(locale) + ' ' + t('units.liter');
 }
 
 function fmtCurrency(n) {
-  if (n == null || n === 0) return '—';
-  return n.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + ' ' + _units.currencySymbol;
+  return FarmFormat.formatCurrency(n, getCurrentLang(), _units.currencySymbol);
 }
 
 function fmtPricePerLiter(n) {
-  if (n == null || n === 0) return '—';
-  return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + ' ' + _units.currencySymbol + '/l';
+  return FarmFormat.formatPricePerLiter(n, getCurrentLang(), _units.currencySymbol);
 }
 
 function goodTrendClass(g) {
@@ -8384,7 +8382,7 @@ function _renderVehicleDetail(id) {
   if (rootMeta.workWidth)    infoStats.push(`<div class="vd-stat"><span class="vd-stat-label">${t('fleet.workWidth')}</span><span class="vd-stat-value">${rootMeta.workWidth} m</span></div>`);
   if (rootMeta.opHours > 0) infoStats.push(`<div class="vd-stat"><span class="vd-stat-label">${t('fleet.opHours')}</span><span class="vd-stat-value">${rootMeta.opHours} ${t('fleet.opHoursUnit')}</span></div>`);
   if (rootMeta.age    > 0)  infoStats.push(`<div class="vd-stat"><span class="vd-stat-label">${t('fleet.age')}</span><span class="vd-stat-value">${rootMeta.age} ${t('fleet.ageUnit')}</span></div>`);
-  if (rootMeta.price  > 0)  infoStats.push(`<div class="vd-stat"><span class="vd-stat-label">${t('fleet.currentValue')}</span><span class="vd-stat-value">${rootMeta.price.toLocaleString(getCurrentLang() === 'de' ? 'de-DE' : 'en-US')} $</span></div>`);
+  if (rootMeta.price  > 0)  infoStats.push(`<div class="vd-stat"><span class="vd-stat-label">${t('fleet.currentValue')}</span><span class="vd-stat-value">${rootMeta.price.toLocaleString(FarmFormat.numberLocale(getCurrentLang()))} $</span></div>`);
   if (infoStats.length) {
     sections += `<div class="vd-section">
       <button class="vd-info-toggle" onclick="this.classList.toggle('open');this.nextElementSibling.classList.toggle('open')">${t('fleet.info')} <span>▸</span></button>
